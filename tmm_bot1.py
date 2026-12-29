@@ -11232,6 +11232,9 @@ async def def_ai(text: str, image_b64: str = ""):
         async with aiohttp.ClientSession(timeout=aiohttp.ClientTimeout(total=45)) as sess:
             async with sess.post(TM_AI_URL, json=body, headers={"Authorization": f"Bearer {TM_AI_KEY}"}) as r:
                 data = await r.json(content_type=None)
+        if not isinstance(data, dict) or not data.get("choices"):
+            logging.warning("Деф: ИИ ответил без choices: %s", str(data)[:300])
+            return None
         out = data["choices"][0]["message"]["content"] or ""
         a, b = out.find("{"), out.rfind("}")
         obj = json.loads(out[a:b + 1])
