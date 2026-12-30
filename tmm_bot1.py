@@ -1528,8 +1528,9 @@ BOT_LIST = [
         # В админ-панели оставляем только то, что нужно ФГЛ
         "hide_panel": ["panel_close", "panel_open", "panel_edit:admins", "panel_banner",
                        "panel_warn", "panel_sng", "panel_sponsors"],
-        "owners": [6152736485],
-        "admin_managers": [6152736485],
+        # Владельцы: заказчик (владелец HLTV ACL) и главный владелец
+        "owners": [8048906498, 6152736485],
+        "admin_managers": [8048906498, 6152736485],
         "overrides": {
             "transfer": {
                 "title": "Продажа игрока 🔄",
