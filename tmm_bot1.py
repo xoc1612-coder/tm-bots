@@ -11480,6 +11480,216 @@ async def def_log_cmd(message: Message, bot: Bot):
     await message.answer("🛡 Последние удаления деф:\n\n" + "\n".join(lines))
 
 
+# ===================== САЙТ NOX BOXING TM =====================
+# Сайт лиги: топ игроков, новости и админ-панель (добавлять/править бойцов и новости).
+# Данные лежат в /data/noxbox_site.json, пароль админа — переменная окружения NOXBOX_ADMIN_PASSWORD.
+# Страница сайта — noxbox_site.html рядом с кодом или /data/noxbox_site.html (лаунчер кладёт её туда с GitHub).
+NOX_DATA_FILE = "/data/noxbox_site.json" if os.path.isdir("/data") else "noxbox_site.json"
+NOX_WEIGHTS = ["Наилегчайшая", "Лёгкая", "Полусредняя", "Средняя", "Полутяжёлая", "Тяжёлая"]
+NOX_LOCK = asyncio.Lock()
+
+
+def nox_load() -> dict:
+    data = load_json(NOX_DATA_FILE)
+    data.setdefault("players", [])
+    data.setdefault("news", [])
+    return data
+
+
+def nox_sorted(data: dict) -> dict:
+    """Топ бойцов — по очкам (при равенстве — по числу побед), новости — свежие сверху."""
+    def wins(p):
+        try:
+            return int(str(p.get("record", "")).replace(" ", "").split("-")[0])
+        except Exception:
+            return 0
+
+    players = sorted(data.get("players", []),
+                     key=lambda p: (-int(p.get("points") or 0), -wins(p), str(p.get("name", "")).lower()))
+    news = sorted(data.get("news", []),
+                  key=lambda n: (str(n.get("date") or ""), int(n.get("created") or 0)), reverse=True)
+    return {"players": players, "news": news}
+
+
+def nox_site_file() -> str:
+    """Где лежит страница сайта: из лаунчера (NOXBOX_SITE_FILE), /data или рядом с кодом."""
+    env = os.environ.get("NOXBOX_SITE_FILE", "")
+    if env and os.path.exists(env):
+        return env
+    for p in ("/data/noxbox_site.html", "noxbox_site.html"):
+        if os.path.exists(p):
+            return p
+    return env or "noxbox_site.html"
+
+
+def nox_pass_ok(got: str) -> bool:
+    import hmac
+    want = os.environ.get("NOXBOX_ADMIN_PASSWORD", "").strip()
+    return bool(want) and bool(got) and hmac.compare_digest(want, got)
+
+
+def nox_admin_ok(request) -> bool:
+    return nox_pass_ok((request.headers.get("X-Admin-Password") or "").strip())
+
+
+async def nox_page(request):
+    from aiohttp import web
+    try:
+        with open(nox_site_file(), encoding="utf-8") as f:
+            body = f.read()
+    except Exception:
+        logging.exception("Сайт NOXBOX: не удалось открыть страницу")
+        return web.Response(status=503, text="Сайт временно недоступен", content_type="text/plain")
+    return web.Response(text=body, content_type="text/html", headers={"Cache-Control": "no-cache"})
+
+
+async def nox_api_site(request):
+    from aiohttp import web
+    return web.json_response({"ok": True, **nox_sorted(nox_load())})
+
+
+async def nox_api_login(request):
+    from aiohttp import web
+    if not os.environ.get("NOXBOX_ADMIN_PASSWORD", "").strip():
+        return web.json_response({"ok": False, "error": "Пароль админа не задан на сервере"}, status=503)
+    try:
+        body = await request.json()
+    except Exception:
+        body = {}
+    if nox_pass_ok(str(body.get("password") or "").strip()):
+        return web.json_response({"ok": True})
+    return web.json_response({"ok": False, "error": "Неверный пароль"}, status=401)
+
+
+async def nox_api_player_save(request):
+    from aiohttp import web
+    if not nox_admin_ok(request):
+        return web.json_response({"ok": False, "error": "Нужен вход админа"}, status=401)
+    try:
+        body = await request.json()
+    except Exception:
+        return web.json_response({"ok": False, "error": "Некорректные данные"}, status=400)
+    name = str(body.get("name") or "").strip()[:40]
+    if not name:
+        return web.json_response({"ok": False, "error": "Укажите ник бойца"}, status=400)
+    weight = str(body.get("weight") or "").strip()
+    if weight not in NOX_WEIGHTS:
+        weight = ""
+    try:
+        points = max(0, min(1000000, int(body.get("points") or 0)))
+    except Exception:
+        points = 0
+    pid = str(body.get("id") or "")
+    now = int(time.time())
+    rec = {"id": pid or os.urandom(6).hex(), "name": name, "club": str(body.get("club") or "").strip()[:40],
+           "weight": weight, "record": str(body.get("record") or "").strip()[:24], "points": points, "updated": now}
+    async with NOX_LOCK:
+        data = nox_load()
+        players = data["players"]
+        for i, p in enumerate(players):
+            if pid and str(p.get("id")) == pid:
+                rec["id"] = p.get("id") or rec["id"]
+                rec["created"] = p.get("created") or now
+                players[i] = rec
+                break
+        else:
+            rec["created"] = now
+            players.append(rec)
+        atomic_dump(NOX_DATA_FILE, data)
+    return web.json_response({"ok": True, **nox_sorted(data)})
+
+
+async def nox_api_player_del(request):
+    from aiohttp import web
+    if not nox_admin_ok(request):
+        return web.json_response({"ok": False, "error": "Нужен вход админа"}, status=401)
+    pid = request.match_info.get("pid", "")
+    async with NOX_LOCK:
+        data = nox_load()
+        before = len(data["players"])
+        data["players"] = [p for p in data["players"] if str(p.get("id")) != pid]
+        if len(data["players"]) == before:
+            return web.json_response({"ok": False, "error": "Боец не найден"}, status=404)
+        atomic_dump(NOX_DATA_FILE, data)
+    return web.json_response({"ok": True, **nox_sorted(data)})
+
+
+async def nox_api_news_save(request):
+    from aiohttp import web
+    if not nox_admin_ok(request):
+        return web.json_response({"ok": False, "error": "Нужен вход админа"}, status=401)
+    try:
+        body = await request.json()
+    except Exception:
+        return web.json_response({"ok": False, "error": "Некорректные данные"}, status=400)
+    title = str(body.get("title") or "").strip()[:120]
+    text = str(body.get("text") or "").strip()[:4000]
+    if not title or not text:
+        return web.json_response({"ok": False, "error": "Заполните заголовок и текст"}, status=400)
+    date = str(body.get("date") or "").strip()
+    if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", date):
+        date = datetime.now(MSK).date().isoformat()
+    nid = str(body.get("id") or "")
+    now = int(time.time())
+    rec = {"id": nid or os.urandom(6).hex(), "title": title, "text": text, "date": date, "updated": now}
+    async with NOX_LOCK:
+        data = nox_load()
+        news = data["news"]
+        for i, n in enumerate(news):
+            if nid and str(n.get("id")) == nid:
+                rec["id"] = n.get("id") or rec["id"]
+                rec["created"] = n.get("created") or now
+                news[i] = rec
+                break
+        else:
+            rec["created"] = now
+            news.append(rec)
+        atomic_dump(NOX_DATA_FILE, data)
+    return web.json_response({"ok": True, **nox_sorted(data)})
+
+
+async def nox_api_news_del(request):
+    from aiohttp import web
+    if not nox_admin_ok(request):
+        return web.json_response({"ok": False, "error": "Нужен вход админа"}, status=401)
+    nid = request.match_info.get("nid", "")
+    async with NOX_LOCK:
+        data = nox_load()
+        before = len(data["news"])
+        data["news"] = [n for n in data["news"] if str(n.get("id")) != nid]
+        if len(data["news"]) == before:
+            return web.json_response({"ok": False, "error": "Новость не найдена"}, status=404)
+        atomic_dump(NOX_DATA_FILE, data)
+    return web.json_response({"ok": True, **nox_sorted(data)})
+
+
+async def nox_web_start():
+    """Поднимает сайт NOX BOXING TM на порту контейнера (Amvera: containerPort 9000)."""
+    try:
+        from aiohttp import web
+    except Exception:
+        logging.exception("Сайт NOXBOX: aiohttp недоступен")
+        return
+    port = int(os.environ.get("PORT") or os.environ.get("NOXBOX_SITE_PORT") or 9000)
+    app = web.Application()
+    app.router.add_get("/", nox_page)
+    app.router.add_get("/admin", nox_page)
+    app.router.add_get("/api/site", nox_api_site)
+    app.router.add_post("/api/admin/login", nox_api_login)
+    app.router.add_post("/api/admin/players", nox_api_player_save)
+    app.router.add_delete("/api/admin/players/{pid}", nox_api_player_del)
+    app.router.add_post("/api/admin/news", nox_api_news_save)
+    app.router.add_delete("/api/admin/news/{nid}", nox_api_news_del)
+    runner = web.AppRunner(app)
+    await runner.setup()
+    site = web.TCPSite(runner, "0.0.0.0", port)
+    try:
+        await site.start()
+        logging.info("Сайт NOX BOXING TM запущен на порту %s", port)
+    except Exception:
+        logging.exception("Сайт NOXBOX: порт %s не поднялся", port)
+
+
 async def main():
     logging.basicConfig(level=logging.INFO)
     bots = []
@@ -11524,6 +11734,7 @@ async def main():
         except Exception:
             logging.exception("Не удалось инициализировать базу данных")
     scheduler_task = asyncio.create_task(scheduler(bots))
+    asyncio.create_task(nox_web_start())   # сайт NOX BOXING TM: топ игроков, новости, админ-панель
     # Боты лиг — встроены в этот файл (LEAGUE_SRC), у каждого свой диспетчер и свои данные
     import types
 

@@ -1,0 +1,690 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>NOX BOXING TM — Официальная лига</title>
+<meta name="description" content="Официальная лига NOX BOXING TM: топ игроков и новости лиги.">
+<meta name="theme-color" content="#0a0a0c">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23e11d2e'/%3E%3Ctext x='32' y='45' font-family='Arial Black,Arial' font-size='36' font-weight='900' text-anchor='middle' fill='%23fff'%3EN%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0a0a0c; --panel:#131318; --panel2:#1a1a21; --line:#26262f;
+  --txt:#f3f3f5; --muted:#9a9aa8; --red:#e11d2e; --red2:#ff3b4a;
+  --gold:#f6c453; --silver:#c8cdd6; --bronze:#cf8a4a;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth}
+body{
+  margin:0; background:var(--bg); color:var(--txt);
+  font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+  font-size:15px; line-height:1.5; -webkit-font-smoothing:antialiased;
+}
+body::before{
+  content:""; position:fixed; inset:0; z-index:-1; pointer-events:none;
+  background:
+    radial-gradient(60% 40% at 15% 0%, rgba(225,29,46,.20), transparent 60%),
+    radial-gradient(50% 35% at 100% 10%, rgba(246,196,83,.07), transparent 60%),
+    repeating-linear-gradient(135deg, rgba(255,255,255,.015) 0 2px, transparent 2px 14px);
+}
+.wrap{width:100%; max-width:980px; margin:0 auto; padding:0 16px}
+a{color:inherit;text-decoration:none}
+h1,h2,h3{font-family:Oswald,Inter,Arial,sans-serif; letter-spacing:.02em; margin:0}
+
+/* ---------- Header ---------- */
+.hdr{
+  position:sticky; top:0; z-index:30;
+  background:rgba(10,10,12,.82); backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px);
+  border-bottom:1px solid var(--line);
+}
+.hdr-in{display:flex; align-items:center; justify-content:space-between; height:58px; gap:12px}
+.brand{display:flex; align-items:center; gap:10px; min-width:0}
+.brand-mark{
+  width:34px; height:34px; flex:0 0 34px; border-radius:9px; background:var(--red);
+  display:grid; place-items:center; font-family:Oswald,Arial,sans-serif; font-weight:700; font-size:20px;
+  color:#fff; box-shadow:0 4px 16px rgba(225,29,46,.45);
+}
+.brand-txt{display:flex; flex-direction:column; line-height:1.15; min-width:0}
+.brand-name{font-family:Oswald,Arial,sans-serif; font-weight:700; font-size:17px; letter-spacing:.04em; white-space:nowrap}
+.brand-name b{color:var(--gold); font-weight:700}
+.brand-sub{font-size:11px; color:var(--muted); letter-spacing:.06em; text-transform:uppercase}
+.hdr-btn{
+  font:600 13px Inter,system-ui,sans-serif; color:var(--txt);
+  background:var(--panel2); border:1px solid var(--line); border-radius:10px;
+  padding:8px 13px; cursor:pointer; transition:border-color .15s, color .15s;
+}
+.hdr-btn:hover{border-color:var(--red); color:#fff}
+.hdr-btn.on{border-color:var(--red); background:rgba(225,29,46,.16)}
+
+/* ---------- Hero ---------- */
+.hero{padding:44px 0 30px; text-align:left}
+.tag{
+  display:inline-block; font:600 11px Inter,sans-serif; letter-spacing:.16em; text-transform:uppercase;
+  color:#fff; background:var(--red); padding:5px 10px; border-radius:6px; margin-bottom:14px;
+}
+.hero-title{
+  font-size:clamp(42px,11vw,86px); line-height:.95; font-weight:700; text-transform:uppercase; letter-spacing:.01em;
+  background:linear-gradient(180deg,#fff 30%,#9b9ba6 100%); -webkit-background-clip:text; background-clip:text; color:transparent;
+}
+.hero-title span{-webkit-text-fill-color:var(--red); color:var(--red)}
+.hero-sub{color:var(--muted); font-size:15px; margin:12px 0 0; max-width:520px}
+.hero-stats{display:flex; gap:10px; margin:22px 0 0; flex-wrap:wrap}
+.hstat{
+  background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:10px 14px; min-width:118px;
+}
+.hstat b{display:block; font-family:Oswald,Arial,sans-serif; font-size:26px; line-height:1.1}
+.hstat span{font-size:11.5px; color:var(--muted)}
+.hero-actions{display:flex; gap:10px; margin-top:22px; flex-wrap:wrap}
+
+/* ---------- Buttons ---------- */
+.btn{
+  font:600 14px Inter,system-ui,sans-serif; border-radius:10px; padding:11px 18px; cursor:pointer;
+  border:1px solid transparent; transition:transform .08s, filter .15s, border-color .15s;
+  display:inline-flex; align-items:center; justify-content:center; gap:8px;
+}
+.btn:active{transform:scale(.98)}
+.btn-red{background:var(--red); color:#fff; box-shadow:0 6px 20px rgba(225,29,46,.35)}
+.btn-red:hover{filter:brightness(1.1)}
+.btn-ghost{background:transparent; color:var(--txt); border-color:var(--line)}
+.btn-ghost:hover{border-color:var(--red)}
+.btn-sm{padding:7px 12px; font-size:13px}
+
+/* ---------- Sections ---------- */
+.sec{padding:30px 0 8px}
+.sec-head{display:flex; align-items:center; gap:10px; margin-bottom:16px}
+.sec-bar{width:5px; height:26px; background:var(--red); border-radius:2px; flex:0 0 5px}
+.sec-head h2{font-size:26px; text-transform:uppercase; font-weight:700}
+
+/* ---------- Weight chips ---------- */
+.chips{display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px}
+.chip{
+  font:500 12.5px Inter,sans-serif; color:var(--muted); background:var(--panel);
+  border:1px solid var(--line); border-radius:999px; padding:7px 12px; cursor:pointer;
+}
+.chip i{font-style:normal; opacity:.65; font-size:11px; margin-left:2px}
+.chip.active{background:var(--red); border-color:var(--red); color:#fff}
+.chip.active i{opacity:.85}
+
+/* ---------- Players ---------- */
+.plist{display:flex; flex-direction:column; gap:9px}
+.prow{
+  display:grid; grid-template-columns:40px 1fr auto; align-items:center; gap:12px;
+  background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:12px 14px;
+}
+.prank{
+  width:40px; height:40px; border-radius:10px; display:grid; place-items:center;
+  font-family:Oswald,Arial,sans-serif; font-weight:700; font-size:19px; color:var(--muted); background:var(--panel2);
+}
+.prow.r1{border-color:rgba(246,196,83,.55); box-shadow:0 0 0 1px rgba(246,196,83,.18), 0 8px 26px rgba(246,196,83,.10)}
+.prow.r1 .prank{background:linear-gradient(180deg,#f9d577,#d99d2c); color:#241a04}
+.prow.r2{border-color:rgba(200,205,214,.42)}
+.prow.r2 .prank{background:linear-gradient(180deg,#dfe4ec,#9aa2ae); color:#1a1d22}
+.prow.r3{border-color:rgba(207,138,74,.45)}
+.prow.r3 .prank{background:linear-gradient(180deg,#dba06a,#a8622c); color:#221204}
+.pinfo{min-width:0}
+.pname{font-family:Oswald,Arial,sans-serif; font-weight:600; font-size:18px; letter-spacing:.02em; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.pmeta{font-size:12px; color:var(--muted); margin-top:2px; overflow:hidden; text-overflow:ellipsis}
+.ppts{text-align:right; white-space:nowrap}
+.ppts b{display:block; font-family:Oswald,Arial,sans-serif; font-size:22px; line-height:1; color:#fff}
+.ppts span{font-size:10.5px; color:var(--muted); text-transform:uppercase; letter-spacing:.06em}
+.empty{
+  background:var(--panel); border:1px dashed var(--line); border-radius:14px;
+  padding:22px 16px; color:var(--muted); font-size:13.5px; text-align:center;
+}
+
+/* ---------- News ---------- */
+.nlist{display:flex; flex-direction:column; gap:11px}
+.ncard{
+  background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:15px 16px;
+  border-left:3px solid var(--red);
+}
+.ndate{font-size:11px; text-transform:uppercase; letter-spacing:.1em; color:var(--red2); font-weight:600; margin-bottom:6px}
+.ncard h3{font-size:20px; font-weight:600; margin-bottom:6px}
+.ntext{font-size:14px; color:#d4d4dc; white-space:pre-wrap; overflow-wrap:anywhere}
+
+/* ---------- Footer ---------- */
+.ftr{border-top:1px solid var(--line); margin-top:36px; padding:18px 0 26px; color:var(--muted); font-size:12px; text-align:center}
+
+/* ---------- Admin ---------- */
+.admin-wrap{padding:20px 0 10px}
+.back-link{background:none; border:0; color:var(--muted); font:500 13px Inter,sans-serif; cursor:pointer; padding:6px 0; margin-bottom:8px}
+.back-link:hover{color:#fff}
+.panel{background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:16px; margin-bottom:14px}
+.panel h3{font-size:19px; margin-bottom:12px; font-weight:600}
+.muted{color:var(--muted); font-size:13.5px; margin:0 0 14px}
+.fld{display:flex; flex-direction:column; gap:5px; margin-bottom:11px}
+.fld span{font-size:12px; color:var(--muted)}
+input,select,textarea{
+  width:100%; background:var(--panel2); border:1px solid var(--line); border-radius:10px;
+  color:var(--txt); font:400 14.5px Inter,system-ui,sans-serif; padding:10px 12px; outline:none;
+}
+input:focus,select:focus,textarea:focus{border-color:var(--red)}
+textarea{resize:vertical; min-height:110px}
+select{appearance:none; -webkit-appearance:none;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%239a9aa8' stroke-width='2' fill='none'/%3E%3C/svg%3E");
+  background-repeat:no-repeat; background-position:right 12px center; padding-right:32px;
+}
+.grid2{display:grid; grid-template-columns:1fr 1fr; gap:0 12px}
+.grid2 .frow{grid-column:1/-1}
+.frow{display:flex; gap:9px; margin-top:4px; flex-wrap:wrap}
+.form-err{color:var(--red2); font-size:13px; min-height:18px; margin-bottom:6px}
+.admin-top{display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:12px}
+.atabs{display:flex; gap:6px; background:var(--panel); border:1px solid var(--line); border-radius:11px; padding:4px}
+.atab{
+  font:600 13.5px Inter,sans-serif; color:var(--muted); background:transparent; border:0; border-radius:8px;
+  padding:8px 14px; cursor:pointer;
+}
+.atab.active{background:var(--red); color:#fff}
+.arow{display:flex; align-items:center; justify-content:space-between; gap:10px; padding:10px 0; border-top:1px solid var(--line)}
+.arow:first-child{border-top:0}
+.ainfo{min-width:0}
+.ainfo b{display:block; font-family:Oswald,Arial,sans-serif; font-weight:600; font-size:16.5px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.ainfo span{font-size:12px; color:var(--muted)}
+.abtns{display:flex; gap:6px; flex:0 0 auto}
+.ibtn{
+  width:36px; height:36px; border-radius:9px; border:1px solid var(--line); background:var(--panel2);
+  color:var(--txt); font-size:15px; cursor:pointer; display:grid; place-items:center;
+}
+.ibtn:hover{border-color:var(--red)}
+.ibtn.del:hover{border-color:var(--red); color:var(--red2)}
+
+/* ---------- Toast ---------- */
+.toast{
+  position:fixed; left:50%; bottom:22px; transform:translate(-50%,20px); opacity:0; pointer-events:none;
+  background:#1e1e26; border:1px solid var(--line); color:#fff; font-size:13.5px; font-weight:500;
+  padding:10px 16px; border-radius:11px; z-index:60; transition:opacity .2s, transform .2s; max-width:90vw; text-align:center;
+}
+.toast.show{opacity:1; transform:translate(-50%,0)}
+.toast.bad{border-color:var(--red); color:#ffb9bf}
+
+@media (min-width:720px){
+  .hero{padding:64px 0 40px}
+  .ncard{padding:18px 20px}
+}
+@media (max-width:520px){
+  .grid2{grid-template-columns:1fr}
+  .prow{grid-template-columns:36px 1fr auto; gap:10px; padding:11px 12px}
+  .prank{width:36px; height:36px; font-size:17px}
+  .pname{font-size:16.5px}
+  .ppts b{font-size:19px}
+}
+</style>
+</head>
+<body>
+<header class="hdr">
+  <div class="wrap hdr-in">
+    <a class="brand" href="#" onclick="showHome();return false;">
+      <span class="brand-mark">N</span>
+      <span class="brand-txt">
+        <span class="brand-name">NOX BOXING <b>TM</b></span>
+        <span class="brand-sub">Официальная лига</span>
+      </span>
+    </a>
+    <button class="hdr-btn" id="adminBtn" onclick="openAdmin()">Админ</button>
+  </div>
+</header>
+
+<main id="viewHome">
+  <section class="hero">
+    <div class="wrap">
+      <div class="tag">Официальная лига</div>
+      <h1 class="hero-title">NOX <span>BOXING</span> TM</h1>
+      <p class="hero-sub">Топ бойцов лиги и свежие новости — всё в одном месте.</p>
+      <div class="hero-stats">
+        <div class="hstat"><b id="statPlayers">0</b><span>бойцов в рейтинге</span></div>
+        <div class="hstat"><b id="statNews">0</b><span>новостей</span></div>
+      </div>
+      <div class="hero-actions">
+        <button class="btn btn-red" onclick="scrollToId('top')">Топ игроков</button>
+        <button class="btn btn-ghost" onclick="scrollToId('news')">Новости</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="top">
+    <div class="wrap">
+      <div class="sec-head"><span class="sec-bar"></span><h2>Топ игроков</h2></div>
+      <div class="chips" id="weightChips"></div>
+      <div id="playersList" class="plist"></div>
+    </div>
+  </section>
+
+  <section class="sec" id="news">
+    <div class="wrap">
+      <div class="sec-head"><span class="sec-bar"></span><h2>Новости</h2></div>
+      <div id="newsList" class="nlist"></div>
+    </div>
+  </section>
+</main>
+
+<main id="viewAdmin" hidden>
+  <div class="wrap admin-wrap">
+    <button class="back-link" onclick="showHome()">← На сайт</button>
+    <div class="sec-head"><span class="sec-bar"></span><h2>Админ-панель</h2></div>
+
+    <div id="loginBox" class="panel">
+      <p class="muted">Вход для администратора лиги. Здесь можно добавлять бойцов в топ и писать новости.</p>
+      <form id="loginForm">
+        <label class="fld"><span>Пароль администратора</span>
+          <input type="password" id="loginPass" autocomplete="current-password" placeholder="Введите пароль" required>
+        </label>
+        <div class="form-err" id="loginErr"></div>
+        <button class="btn btn-red" type="submit">Войти</button>
+      </form>
+    </div>
+
+    <div id="panelBox" hidden>
+      <div class="admin-top">
+        <div class="atabs">
+          <button class="atab active" data-tab="players" onclick="adminTab('players')">Игроки</button>
+          <button class="atab" data-tab="news" onclick="adminTab('news')">Новости</button>
+        </div>
+        <button class="btn btn-ghost btn-sm" onclick="logout()">Выйти</button>
+      </div>
+
+      <section id="tabPlayers">
+        <div class="panel">
+          <h3 id="pFormTitle">Добавить бойца</h3>
+          <form id="playerForm" class="grid2">
+            <input type="hidden" id="pId">
+            <label class="fld"><span>Ник бойца *</span>
+              <input id="pName" maxlength="40" placeholder="Например: Shadow" required>
+            </label>
+            <label class="fld"><span>Клуб</span>
+              <input id="pClub" maxlength="40" placeholder="Например: Iron Club">
+            </label>
+            <label class="fld"><span>Весовая категория</span>
+              <select id="pWeight"><option value="">— не указана —</option></select>
+            </label>
+            <label class="fld"><span>Рекорд (В-П-КО)</span>
+              <input id="pRecord" maxlength="24" placeholder="Например: 12-1-3">
+            </label>
+            <label class="fld"><span>Очки рейтинга</span>
+              <input id="pPoints" type="number" min="0" step="1" value="0">
+            </label>
+            <div class="frow">
+              <button class="btn btn-red" type="submit">Сохранить</button>
+              <button class="btn btn-ghost" type="button" id="pCancel" onclick="resetPlayerForm()" hidden>Отмена</button>
+            </div>
+          </form>
+        </div>
+        <div class="panel">
+          <h3>Бойцы лиги</h3>
+          <div id="adminPlayers"></div>
+        </div>
+      </section>
+
+      <section id="tabNews" hidden>
+        <div class="panel">
+          <h3 id="nFormTitle">Написать новость</h3>
+          <form id="newsForm">
+            <input type="hidden" id="nId">
+            <label class="fld"><span>Заголовок *</span>
+              <input id="nTitle" maxlength="120" placeholder="Например: Итоги турнира" required>
+            </label>
+            <label class="fld"><span>Дата</span>
+              <input id="nDate" type="date">
+            </label>
+            <label class="fld"><span>Текст новости *</span>
+              <textarea id="nText" maxlength="4000" placeholder="Текст новости" required></textarea>
+            </label>
+            <div class="frow">
+              <button class="btn btn-red" type="submit">Сохранить</button>
+              <button class="btn btn-ghost" type="button" id="nCancel" onclick="resetNewsForm()" hidden>Отмена</button>
+            </div>
+          </form>
+        </div>
+        <div class="panel">
+          <h3>Все новости</h3>
+          <div id="adminNews"></div>
+        </div>
+      </section>
+    </div>
+  </div>
+</main>
+
+<footer class="ftr"><div class="wrap">NOX BOXING TM · Официальная лига</div></footer>
+<div id="toast" class="toast"></div>
+
+<script>
+const WEIGHTS = ["Наилегчайшая", "Лёгкая", "Полусредняя", "Средняя", "Полутяжёлая", "Тяжёлая"];
+const MONTHS = ["января", "февраля", "марта", "апреля", "мая", "июня", "июля", "августа", "сентября", "октября", "ноября", "декабря"];
+const $ = (id) => document.getElementById(id);
+let state = {players: [], news: []};
+let filterWeight = "";
+let pw = sessionStorage.getItem("nox_admin") || "";
+
+function esc(s) {
+  return String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
+}
+function fmtDate(iso) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || "");
+  if (!m) return iso || "";
+  return (+m[3]) + " " + (MONTHS[+m[2] - 1] || "") + " " + m[1];
+}
+function toast(msg, bad) {
+  const t = $("toast");
+  t.textContent = msg;
+  t.className = "toast show" + (bad ? " bad" : "");
+  clearTimeout(t._h);
+  t._h = setTimeout(() => { t.className = "toast"; }, 2600);
+}
+function scrollToId(id) {
+  showHome(false);
+  requestAnimationFrame(() => {
+    const el = $(id);
+    if (el) el.scrollIntoView({behavior: "smooth", block: "start"});
+  });
+}
+
+/* ---------- Маршрутизация ---------- */
+function showHome(scrollTop) {
+  $("viewHome").hidden = false;
+  $("viewAdmin").hidden = true;
+  $("adminBtn").classList.remove("on");
+  if (location.hash === "#admin") history.replaceState(null, "", location.pathname + location.search);
+  if (scrollTop !== false) window.scrollTo({top: 0});
+}
+function openAdmin() {
+  $("viewHome").hidden = true;
+  $("viewAdmin").hidden = false;
+  $("adminBtn").classList.add("on");
+  if (location.hash !== "#admin") history.replaceState(null, "", "#admin");
+  window.scrollTo({top: 0});
+  if (pw) checkLogin(); else showLogin();
+}
+
+/* ---------- Рендер сайта ---------- */
+function renderTop() {
+  $("statPlayers").textContent = state.players.length;
+  const counts = {};
+  state.players.forEach((p) => { if (p.weight) counts[p.weight] = (counts[p.weight] || 0) + 1; });
+  let chips = '<button class="chip' + (filterWeight === "" ? " active" : "") + '" onclick="setFilter(\'\')">Все</button>';
+  WEIGHTS.forEach((w) => {
+    if (counts[w]) chips += '<button class="chip' + (filterWeight === w ? " active" : "") + '" onclick="setFilter(\'' + w + '\')">' + esc(w) + ' <i>' + counts[w] + "</i></button>";
+  });
+  $("weightChips").innerHTML = chips;
+  const list = state.players.filter((p) => !filterWeight || p.weight === filterWeight);
+  const box = $("playersList");
+  if (!list.length) {
+    box.innerHTML = '<div class="empty">Бойцов пока нет. Админ добавит их в админ-панели.</div>';
+    return;
+  }
+  box.innerHTML = list.map((p, i) => {
+    const rk = i + 1;
+    const cls = rk === 1 ? " r1" : rk === 2 ? " r2" : rk === 3 ? " r3" : "";
+    const meta = [p.club, p.weight, p.record ? "Рекорд " + p.record : ""].filter(Boolean).map(esc).join(" · ");
+    return '<div class="prow' + cls + '">' +
+      '<div class="prank">' + rk + "</div>" +
+      '<div class="pinfo"><div class="pname">' + esc(p.name) + "</div>" + (meta ? '<div class="pmeta">' + meta + "</div>" : "") + "</div>" +
+      '<div class="ppts"><b>' + esc(p.points) + "</b><span>очков</span></div>" +
+      "</div>";
+  }).join("");
+}
+function setFilter(w) { filterWeight = w; renderTop(); }
+
+function renderNews() {
+  $("statNews").textContent = state.news.length;
+  const box = $("newsList");
+  if (!state.news.length) {
+    box.innerHTML = '<div class="empty">Новостей пока нет. Скоро здесь появятся события лиги.</div>';
+    return;
+  }
+  box.innerHTML = state.news.map((n) =>
+    '<article class="ncard"><div class="ndate">' + esc(fmtDate(n.date)) + "</div>" +
+    "<h3>" + esc(n.title) + '</h3><div class="ntext">' + esc(n.text) + "</div></article>"
+  ).join("");
+}
+
+async function loadSite() {
+  try {
+    const r = await fetch("/api/site", {cache: "no-store"});
+    const d = await r.json();
+    if (d && d.ok) {
+      state.players = d.players || [];
+      state.news = d.news || [];
+    }
+  } catch (e) { /* сайт откроется и без данных */ }
+  renderTop();
+  renderNews();
+  if (!$("panelBox").hidden) renderAdminLists();
+}
+
+/* ---------- Админ: вход ---------- */
+async function api(url, method, body) {
+  const r = await fetch(url, {
+    method: method || "GET",
+    headers: {"Content-Type": "application/json", "X-Admin-Password": pw},
+    body: body ? JSON.stringify(body) : undefined,
+  });
+  let d = {};
+  try { d = await r.json(); } catch (e) {}
+  if (r.status === 401) {
+    pw = "";
+    sessionStorage.removeItem("nox_admin");
+    showLogin(d.error || "Неверный пароль");
+    throw new Error(d.error || "Неверный пароль");
+  }
+  if (!r.ok) throw new Error(d.error || "Ошибка сервера");
+  return d;
+}
+async function checkLogin() {
+  try {
+    const r = await fetch("/api/admin/login", {
+      method: "POST", headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({password: pw}),
+    });
+    const d = await r.json().catch(() => ({}));
+    if (r.ok && d.ok) {
+      sessionStorage.setItem("nox_admin", pw);
+      showPanel();
+      return;
+    }
+    pw = "";
+    sessionStorage.removeItem("nox_admin");
+    showLogin(d.error || "Неверный пароль");
+  } catch (e) {
+    showLogin("Нет связи с сервером");
+  }
+}
+function showLogin(err) {
+  $("loginBox").hidden = false;
+  $("panelBox").hidden = true;
+  $("loginErr").textContent = err || "";
+}
+function showPanel() {
+  $("loginBox").hidden = true;
+  $("panelBox").hidden = false;
+  renderAdminLists();
+  loadSite();
+}
+function logout() {
+  pw = "";
+  sessionStorage.removeItem("nox_admin");
+  resetPlayerForm();
+  resetNewsForm();
+  showLogin();
+}
+$("loginForm").addEventListener("submit", async (ev) => {
+  ev.preventDefault();
+  pw = $("loginPass").value.trim();
+  if (!pw) return;
+  await checkLogin();
+  if (pw) $("loginPass").value = "";
+});
+window.addEventListener("hashchange", () => {
+  if (location.hash === "#admin") openAdmin(); else showHome(false);
+});
+
+/* ---------- Админ: вкладки ---------- */
+function adminTab(name) {
+  document.querySelectorAll(".atab").forEach((b) => b.classList.toggle("active", b.dataset.tab === name));
+  $("tabPlayers").hidden = name !== "players";
+  $("tabNews").hidden = name !== "news";
+}
+
+/* ---------- Админ: списки ---------- */
+function renderAdminLists() {
+  const pbox = $("adminPlayers");
+  if (!state.players.length) {
+    pbox.innerHTML = '<div class="empty">Пока пусто — добавьте первого бойца.</div>';
+  } else {
+    pbox.innerHTML = state.players.map((p) => {
+      const meta = [p.club, p.weight, p.record ? "Рекорд " + p.record : "", p.points + " очк."].filter(Boolean).map(esc).join(" · ");
+      return '<div class="arow"><div class="ainfo"><b>' + esc(p.name) + "</b><span>" + meta + "</span></div>" +
+        '<div class="abtns"><button class="ibtn" title="Изменить" onclick="editPlayer(\'' + esc(p.id) + '\')">✏️</button>' +
+        '<button class="ibtn del" title="Удалить" onclick="delPlayer(\'' + esc(p.id) + '\')">🗑</button></div></div>';
+    }).join("");
+  }
+  const nbox = $("adminNews");
+  if (!state.news.length) {
+    nbox.innerHTML = '<div class="empty">Новостей пока нет — напишите первую.</div>';
+  } else {
+    nbox.innerHTML = state.news.map((n) =>
+      '<div class="arow"><div class="ainfo"><b>' + esc(n.title) + "</b><span>" + esc(fmtDate(n.date)) + "</span></div>" +
+      '<div class="abtns"><button class="ibtn" title="Изменить" onclick="editNews(\'' + esc(n.id) + '\')">✏️</button>' +
+      '<button class="ibtn del" title="Удалить" onclick="delNews(\'' + esc(n.id) + '\')">🗑</button></div></div>'
+    ).join("");
+  }
+}
+
+/* ---------- Админ: бойцы ---------- */
+function resetPlayerForm() {
+  $("pId").value = "";
+  $("pName").value = "";
+  $("pClub").value = "";
+  $("pWeight").value = "";
+  $("pRecord").value = "";
+  $("pPoints").value = "0";
+  $("pFormTitle").textContent = "Добавить бойца";
+  $("pCancel").hidden = true;
+}
+function editPlayer(id) {
+  const p = state.players.find((x) => String(x.id) === String(id));
+  if (!p) return;
+  $("pId").value = p.id;
+  $("pName").value = p.name || "";
+  $("pClub").value = p.club || "";
+  $("pWeight").value = p.weight || "";
+  $("pRecord").value = p.record || "";
+  $("pPoints").value = p.points || 0;
+  $("pFormTitle").textContent = "Изменить бойца";
+  $("pCancel").hidden = false;
+  adminTab("players");
+  $("pFormTitle").scrollIntoView({behavior: "smooth", block: "center"});
+}
+$("playerForm").addEventListener("submit", async (ev) => {
+  ev.preventDefault();
+  const body = {
+    id: $("pId").value || "",
+    name: $("pName").value.trim(),
+    club: $("pClub").value.trim(),
+    weight: $("pWeight").value,
+    record: $("pRecord").value.trim(),
+    points: parseInt($("pPoints").value || "0", 10) || 0,
+  };
+  if (!body.name) return toast("Укажите ник бойца", true);
+  try {
+    const d = await api("/api/admin/players", "POST", body);
+    state.players = d.players || [];
+    state.news = d.news || [];
+    resetPlayerForm();
+    renderTop();
+    renderNews();
+    renderAdminLists();
+    toast("Боец сохранён");
+  } catch (e) { toast(e.message || "Ошибка", true); }
+});
+async function delPlayer(id) {
+  const p = state.players.find((x) => String(x.id) === String(id));
+  if (!p || !confirm("Удалить бойца «" + p.name + "»?")) return;
+  try {
+    const d = await api("/api/admin/players/" + encodeURIComponent(id), "DELETE");
+    state.players = d.players || [];
+    state.news = d.news || [];
+    renderTop();
+    renderNews();
+    renderAdminLists();
+    toast("Боец удалён");
+  } catch (e) { toast(e.message || "Ошибка", true); }
+}
+
+/* ---------- Админ: новости ---------- */
+function todayStr() {
+  const d = new Date();
+  return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+}
+function resetNewsForm() {
+  $("nId").value = "";
+  $("nTitle").value = "";
+  $("nDate").value = todayStr();
+  $("nText").value = "";
+  $("nFormTitle").textContent = "Написать новость";
+  $("nCancel").hidden = true;
+}
+function editNews(id) {
+  const n = state.news.find((x) => String(x.id) === String(id));
+  if (!n) return;
+  $("nId").value = n.id;
+  $("nTitle").value = n.title || "";
+  $("nDate").value = n.date || todayStr();
+  $("nText").value = n.text || "";
+  $("nFormTitle").textContent = "Изменить новость";
+  $("nCancel").hidden = false;
+  adminTab("news");
+  $("nFormTitle").scrollIntoView({behavior: "smooth", block: "center"});
+}
+$("newsForm").addEventListener("submit", async (ev) => {
+  ev.preventDefault();
+  const body = {
+    id: $("nId").value || "",
+    title: $("nTitle").value.trim(),
+    date: $("nDate").value,
+    text: $("nText").value.trim(),
+  };
+  if (!body.title || !body.text) return toast("Заполните заголовок и текст", true);
+  try {
+    const d = await api("/api/admin/news", "POST", body);
+    state.players = d.players || [];
+    state.news = d.news || [];
+    resetNewsForm();
+    renderTop();
+    renderNews();
+    renderAdminLists();
+    toast("Новость сохранена");
+  } catch (e) { toast(e.message || "Ошибка", true); }
+});
+async function delNews(id) {
+  const n = state.news.find((x) => String(x.id) === String(id));
+  if (!n || !confirm("Удалить новость «" + n.title + "»?")) return;
+  try {
+    const d = await api("/api/admin/news/" + encodeURIComponent(id), "DELETE");
+    state.players = d.players || [];
+    state.news = d.news || [];
+    renderTop();
+    renderNews();
+    renderAdminLists();
+    toast("Новость удалена");
+  } catch (e) { toast(e.message || "Ошибка", true); }
+}
+
+/* ---------- Старт ---------- */
+(function init() {
+  const sel = $("pWeight");
+  WEIGHTS.forEach((w) => {
+    const o = document.createElement("option");
+    o.value = w;
+    o.textContent = w;
+    sel.appendChild(o);
+  });
+  $("nDate").value = todayStr();
+  loadSite();
+  if (location.hash === "#admin") openAdmin();
+})();
+</script>
+</body>
+</html>
