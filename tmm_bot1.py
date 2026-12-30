@@ -1503,85 +1503,64 @@ BOT_LIST = [
     },
     {
         # ===================== ФГЛ ЛИГА =====================
-        # Бот лиги ФГЛ в стиле TM: заявки игроков и клубов (поиск игроков, товы, переходы,
-        # трансферы, выставление на трансфер, свободные агенты, пауза/возвращение/конец карьеры),
-        # агенты, правила контрактов, поддержка и жалобы, статистика игроков лиги.
+        # Бот лиги ФГЛ в стиле HLTV ACL: трансферы, анкеты, профили игроков
+        # (регистрация, поиск, топ), статистика/достижения/карьера команд админов.
         "name": "ФГЛ Лига",
-        "colored_buttons": True,
         "token": "9284185715:AAG0_rryKpFrY-vocghTu1lQSr39-mewEe8",
         # Пока группа админов не задана — заявки приходят владельцу в личку.
-        # В группе лиги: /setchat (куда присылать заявки), в канале: /setchannel @канал (куда публиковать).
+        # В группе лиги: /setchat, в канале: /setchannel @канал.
         "admin_chat": 6152736485,
         "channel": "",
-        "always_open": True,   # принимает заявки круглосуточно
-        "bold": True,
-        "step_by_step": True,
-        "agents": True,
-        "player_stats": True,
-        "player_stats_file": "tm_player_stats_fgl.json",   # своя статистика, с другими ботами не смешивается
-        "columns": 2,
-        "commands": True,
-        "message_stats": True,
+        "columns": 1,
+        "order": ["hltv_me", "hltv_find", "hltv_top", "transfer", "profile", "menu_admin"],
+        # Предпросмотр, админ-панель, чёрный список, кнопки правки под заявкой
         "new_features": True,
-        "pos_buttons": True,
-        "platform_buttons": True,
-        "urgent_button": True,
+        "hltv": True,
+        "hltv_title": "ФГЛ",
+        # Своя база игроков: с HLTV ACL не смешивается
+        "hltv_players_file": "fgl_players.json",
+        # Анкеты принимаются круглосуточно и без @username
+        "always_open": True,
+        "no_username": True,
+        "no_username_kinds": ["transfer", "profile"],
+        # В уведомлении игроку не пишем, кто принял заявку
+        "show_admin": False,
+        # В админ-панели оставляем только то, что нужно ФГЛ
+        "hide_panel": ["panel_close", "panel_open", "panel_edit:admins", "panel_banner",
+                       "panel_warn", "panel_sng", "panel_sponsors"],
         "owners": [6152736485],
         "admin_managers": [6152736485],
-        "warn_managers": [6152736485],
-        "hide_panel": ["panel_close", "panel_open", "panel_warn", "panel_sng"],
-        "no_username_kinds": ["club", "position", "nick", "pause", "return", "end"],
-        "order": ["players", "tovy", "club", "free", "transfer", "sell", "agent_search", "position", "nick", "pause", "return", "end", "tmm", "contracts", "agents", "menu_players_stats", "mirror", "support", "report"],
         "overrides": {
-            "players": {
-                "title": "Поиск игроков 📞",
-                "fields": None,
-                "post": "📞 Поиск игроков ! ⚡️\n\n{text}",
-                "hint": "Напишите одним сообщением, какие игроки нужны в клуб и какие требования к ним:",
-            },
-            "tovy": {
-                "title": "Поиск товы 🆚",
-                "fields": [("Клуб", "club"), ("Стадион", "stadium"), ("Время", "time"), ("ВИП: наш или ваш", "vip")],
-                "post": "🆚 Поиск товы ! ⚡️\n\n⚔️ Клуб: {club}\n🏟 Стадион: {stadium}\n🕐 Время: {time}\n👑 ВИП: {vip}",
-            },
-            "club": {
-                "title": "Переход в клуб 🔁",
-                "fields": [("Ник", "nick"), ("Из какого клуба", "old"), ("В какой клуб", "new"), ("PS (необязательно)", "ps")],
-                "post": "🔁 Переход в клуб ! ⚡️\n\n⚔️ Игрок: {nick}\n➡️ {old} → {new}{ps}",
-            },
-            "free": {
-                "title": "Свободный агент 👤",
-                "fields": [("Ник", "nick"), ("Требования", "req")],
-                "post": "👤 Свободный агент ! ⚡️\n\n⚔️ {nick} ищет клуб\n\n‼️ Требования:\n{req}",
-            },
             "transfer": {
-                "title": "Трансфер игрока 🔄",
-                "fields": [("Ник", "nick"), ("Из клуба", "old"), ("В клуб", "new"),
-                           ("Зарплата (за игровой месяц)", "salary"), ("Контракт (1, 2 или 3 сезона)", "seasons")],
-                "post": "🔄 Трансфер игрока ! ⚡️\n\n⚔️ {nick}\n➡️ {old} → {new}\n💰 Зарплата: {salary} в месяц\n📅 Контракт: {seasons} сез.",
+                "title": "Продажа игрока 🔄",
+                "fields": [("Ник игрока", "nick"), ("Сумма трансфера", "sum"),
+                           ("Текущая команда", "old"), ("Новая команда", "new")],
+                "post": "TRANSFER NEWS\n\n🔄 ТРАНСФЕР ИГРОКА!\n\n"
+                        "Игрок {nick} покидает команду {old} и переходит в {new}.\n\n"
+                        "💰 Сумма трансфера: {sum}\n\n"
+                        "📢 Следите за трансферами вместе с ФГЛ!",
             },
-            "pause": {
-                "title": "Пауза карьеры ⏸️",
-                "fields": [("Ник", "nick"), ("Причина", "reason")],
-                "post": "⏸️ Пауза карьеры ! ⚡️\n\n⚔️ {nick}\n📝 Причина: {reason}",
+            "profile": {
+                "title": "ФГЛ анкета 🧾",
+                "fields": [("Ник", "nick"), ("Команда", "team"), ("Трофеи", "trophies"), ("Амплуа", "role")],
+                "post": "ФГЛ PLAYER PROFILE\n\nPLAYER PROFILE\n\n"
+                        "Nickname: {nick}\nTeam: {team}\nTrophies: {trophies}\nRole: {role}\n\n"
+                        "OFFICIAL ФГЛ PLAYER DATABASE",
             },
         },
-        "start_text": "⚽ ФГЛ Лига\n\nПривет! Какое объявление ты хочешь опубликовать?",
-        "info": {
-            "tmm": "👥 Состав ФГЛ\n\nПо вопросам состава лиги обращайтесь к администрации.",
-            "contracts": (
-                "📜 Правила контрактов ФГЛ\n\n"
-                "1. При подписании контракта клуб обязан указать зарплату футболиста.\n"
-                "2. Зарплата выплачивается один раз за игровой месяц.\n"
-                "3. Размер зарплаты устанавливается в ходе переговоров между игроком и клубом.\n"
-                "4. Контракт заключается на 1, 2 или 3 сезона.\n"
-                "5. После окончания контракта клуб обязан предложить игроку новый договор, если хочет его сохранить.\n"
-                "6. Если клуб не выплачивает зарплату, игрок вправе расторгнуть контракт.\n"
-                "7. При досрочном расторжении стороны договариваются о компенсации.\n"
-                "8. Повысить зарплату посреди контракта игрок может только через переговоры."
-            ),
-            "mirror": "🪞 Зеркало бота\n\nПо вопросам зеркала пишите администрации лиги.",
-        },
+        # Вопрос про фото после анкеты (в профиле оно необязательное)
+        "media_prompt": "📷 Пришлите фотографию игрока к заявке (необязательно).\n"
+                        "Если фото не нужно, нажмите «Пропустить».",
+        "start_text": (
+            "Добро пожаловать в официальный бот ФГЛ!\n\n"
+            "Выберите нужный раздел:\n\n"
+            "🔄 Продажа игрока — создать новость о трансфере игрока.\n"
+            "🧾 ФГЛ анкета — создать профиль игрока.\n"
+            "👤 Мой профиль — регистрация, ник, статистика, карьера и достижения.\n"
+            "🔎 Найти игрока и 🏆 Топ игроков — смотри профили других.\n"
+            "🛠 Админ-панель — проверка, редактирование и публикация анкет."
+        ),
+        "info": {},
     }
 ]
 
@@ -4839,12 +4818,29 @@ async def hltv_photo_other(message: Message, state: FSMContext):
 # Игрок регистрируется сам (ник, команда, амплуа). Статистику, достижения и карьеру ведут админы командами:
 #   /hstat ник матчи убийства смерти [рейтинг]   /hach ник текст   /hachdel ник №
 #   /hcareer ник Команда | период   /hcareerdel ник №   /hdel ник   /hlist   /hhelp
+# У бота с "hltv": True можно задать своё название ("hltv_title") и свой файл игроков ("hltv_players_file").
 HLTV_PLAYERS_FILE = "/data/hltv_players.json" if os.path.isdir("/data") else "hltv_players.json"
-HLTV_PLAYERS = load_json(HLTV_PLAYERS_FILE)
+HLTV_STORES = {}   # файл профилей -> {id игрока: профиль}
 
 
-def hltv_save():
-    atomic_dump(HLTV_PLAYERS_FILE, HLTV_PLAYERS)
+def hltv_title(bot_id: int) -> str:
+    return CONFIGS.get(bot_id, {}).get("hltv_title") or "HLTV ACL"
+
+
+def hltv_file(bot_id: int) -> str:
+    name = CONFIGS.get(bot_id, {}).get("hltv_players_file")
+    return ("/data/" if os.path.isdir("/data") else "") + name if name else HLTV_PLAYERS_FILE
+
+
+def hltv_store(bot_id: int) -> dict:
+    path = hltv_file(bot_id)
+    if path not in HLTV_STORES:
+        HLTV_STORES[path] = load_json(path)
+    return HLTV_STORES[path]
+
+
+def hltv_save(bot_id: int):
+    atomic_dump(hltv_file(bot_id), hltv_store(bot_id))
 
 
 class HltvReg(StatesGroup):
@@ -4860,9 +4856,9 @@ def _h(s) -> str:
     return _html.escape(str(s))
 
 
-def hltv_find_by_nick(nick: str):
+def hltv_find_by_nick(bot_id: int, nick: str):
     n = nick.strip().lstrip("@").lower()
-    for uid, p in HLTV_PLAYERS.items():
+    for uid, p in hltv_store(bot_id).items():
         if p.get("nick", "").lower() == n:
             return uid, p
     return None, None
@@ -4876,14 +4872,14 @@ def hltv_kd(p: dict) -> str:
     return f"{k / d:.2f}" if d else f"{float(k):.2f}"
 
 
-def hltv_profile_text(p: dict) -> str:
+def hltv_profile_text(bot_id: int, p: dict) -> str:
     st = p.get("stats") or {}
 
     def v(x):
         return "—" if x is None else _h(x)
 
     lines = [
-        "📊 <b>HLTV ACL · PLAYER PROFILE</b>", "",
+        f"📊 <b>{hltv_title(bot_id)} · PLAYER PROFILE</b>", "",
         f"🎮 <b>Ник:</b> {_h(p.get('nick', '—'))}",
         f"🛡 <b>Команда:</b> {_h(p.get('team') or 'Свободный агент')}",
         f"🎯 <b>Амплуа:</b> {_h(p.get('role') or '—')}",
@@ -4903,7 +4899,7 @@ def hltv_profile_text(p: dict) -> str:
     car = p.get("career") or []
     lines.append("📜 <b>Карьера</b>")
     lines += [f"{i}. {_h(c)}" for i, c in enumerate(car, 1)] or ["Пока нет"]
-    lines += ["", "🏆 HLTV ACL — статистика, карьера и история игроков в одном месте!"]
+    lines += ["", f"🏆 {hltv_title(bot_id)} — статистика, карьера и история игроков в одном месте!"]
     return "\n".join(lines)
 
 
@@ -4932,12 +4928,12 @@ async def hltv_me(call: CallbackQuery, state: FSMContext, bot: Bot):
         return await call.answer()
     await call.answer()
     await state.clear()
-    p = HLTV_PLAYERS.get(str(call.from_user.id))
+    p = hltv_store(bot.id).get(str(call.from_user.id))
     if p:
-        return await safe_edit(call.message, hltv_profile_text(p), reply_markup=hltv_own_kb(), parse_mode="HTML")
+        return await safe_edit(call.message, hltv_profile_text(bot.id, p), reply_markup=hltv_own_kb(), parse_mode="HTML")
     await state.set_state(HltvReg.nick)
     await safe_edit(call.message,
-                    "📝 <b>Регистрация в HLTV ACL</b>\n\nПройдите регистрацию — и ваш профиль появится в боте.\n\n"
+                    f"📝 <b>Регистрация в {hltv_title(bot.id)}</b>\n\nПройдите регистрацию — и ваш профиль появится в боте.\n\n"
                     "🎮 Напишите свой игровой ник (Roblox):", reply_markup=hltv_home_kb(), parse_mode="HTML")
 
 
@@ -4952,7 +4948,7 @@ async def hltv_reg_nick(message: Message, state: FSMContext, bot: Bot):
     nick = message.text.strip().lstrip("@")
     if not (2 <= len(nick) <= 24) or "\n" in nick or " " in nick:
         return await message.answer("Ник: 2–24 символа, без пробелов. Напишите ещё раз:")
-    uid, _ = hltv_find_by_nick(nick)
+    uid, _ = hltv_find_by_nick(bot.id, nick)
     if uid and uid != str(message.from_user.id):
         return await message.answer("Этот ник уже занят другим игроком. Напишите другой:")
     await state.update_data(nick=nick)
@@ -4976,20 +4972,20 @@ async def hltv_reg_role(message: Message, state: FSMContext, bot: Bot):
         raise SkipHandler
     data = await state.get_data()
     await state.clear()
-    HLTV_PLAYERS[str(message.from_user.id)] = {
+    hltv_store(bot.id)[str(message.from_user.id)] = {
         "nick": data["nick"], "team": data.get("team", ""), "role": message.text.strip()[:30],
         "bio": "", "stats": {}, "achievements": [], "career": [],
         "username": message.from_user.username or "", "created": int(time.time()),
     }
-    hltv_save()
+    hltv_save(bot.id)
     await message.answer("✅ Вы зарегистрированы! Статистику, достижения и карьеру вносят администраторы.")
-    await message.answer(hltv_profile_text(HLTV_PLAYERS[str(message.from_user.id)]),
+    await message.answer(hltv_profile_text(bot.id, hltv_store(bot.id)[str(message.from_user.id)]),
                          reply_markup=hltv_own_kb(), parse_mode="HTML")
 
 
 @dp.callback_query(F.data.startswith("hltv_ed:"))
 async def hltv_edit_start(call: CallbackQuery, state: FSMContext, bot: Bot):
-    if not hltv_on(bot.id) or str(call.from_user.id) not in HLTV_PLAYERS:
+    if not hltv_on(bot.id) or str(call.from_user.id) not in hltv_store(bot.id):
         return await call.answer()
     field = call.data.split(":", 1)[1]
     names = {"nick": "новый ник", "team": "новую команду (или «-»)", "role": "новое амплуа", "bio": "текст «О себе» (до 150 символов)"}
@@ -5006,7 +5002,7 @@ async def hltv_edit_apply2(message: Message, state: FSMContext, bot: Bot):
     if not hltv_on(bot.id) or _cmd_guard(message):
         raise SkipHandler
     uid = str(message.from_user.id)
-    p = HLTV_PLAYERS.get(uid)
+    p = hltv_store(bot.id).get(uid)
     data = await state.get_data()
     field = data.get("field")
     if not p or field not in ("nick", "team", "role", "bio"):
@@ -5017,15 +5013,15 @@ async def hltv_edit_apply2(message: Message, state: FSMContext, bot: Bot):
         val = val.lstrip("@")
         if not (2 <= len(val) <= 24) or " " in val:
             return await message.answer("Ник: 2–24 символа, без пробелов. Ещё раз:")
-        other, _ = hltv_find_by_nick(val)
+        other, _ = hltv_find_by_nick(bot.id, val)
         if other and other != uid:
             return await message.answer("Ник занят. Напишите другой:")
     if field == "team" and val in ("-", "—"):
         val = ""
     p[field] = val[:150 if field == "bio" else 40]
-    hltv_save()
+    hltv_save(bot.id)
     await state.clear()
-    await message.answer(hltv_profile_text(p), reply_markup=hltv_own_kb(), parse_mode="HTML")
+    await message.answer(hltv_profile_text(bot.id, p), reply_markup=hltv_own_kb(), parse_mode="HTML")
 
 
 @dp.callback_query(F.data == "hltv_del")
@@ -5040,8 +5036,8 @@ async def hltv_del(call: CallbackQuery, bot: Bot):
 
 @dp.callback_query(F.data == "hltv_del_y")
 async def hltv_del_yes(call: CallbackQuery, bot: Bot):
-    if hltv_on(bot.id) and HLTV_PLAYERS.pop(str(call.from_user.id), None) is not None:
-        hltv_save()
+    if hltv_on(bot.id) and hltv_store(bot.id).pop(str(call.from_user.id), None) is not None:
+        hltv_save(bot.id)
     await call.answer("Профиль удалён")
     await call.message.answer("Профиль удалён. Можно зарегистрироваться заново в меню.", reply_markup=hltv_home_kb())
 
@@ -5067,11 +5063,11 @@ async def hltv_find_apply(message: Message, state: FSMContext, bot: Bot):
     if not hltv_on(bot.id) or _cmd_guard(message):
         raise SkipHandler
     q = message.text.strip().lstrip("@").lower()
-    uid, p = hltv_find_by_nick(q)
+    uid, p = hltv_find_by_nick(bot.id, q)
     if p:
         await state.clear()
-        return await message.answer(hltv_profile_text(p), reply_markup=hltv_home_kb(), parse_mode="HTML")
-    found = [(u, x) for u, x in HLTV_PLAYERS.items() if q in x.get("nick", "").lower()][:8]
+        return await message.answer(hltv_profile_text(bot.id, p), reply_markup=hltv_home_kb(), parse_mode="HTML")
+    found = [(u, x) for u, x in hltv_store(bot.id).items() if q in x.get("nick", "").lower()][:8]
     if not found:
         return await message.answer("Никого не нашёл. Попробуйте другой ник или /start для выхода:")
     await state.clear()
@@ -5082,11 +5078,11 @@ async def hltv_find_apply(message: Message, state: FSMContext, bot: Bot):
 async def hltv_open_profile(call: CallbackQuery, bot: Bot):
     if not hltv_on(bot.id):
         return await call.answer()
-    p = HLTV_PLAYERS.get(call.data.split(":", 1)[1])
+    p = hltv_store(bot.id).get(call.data.split(":", 1)[1])
     if not p:
         return await call.answer("Профиль не найден", show_alert=True)
     await call.answer()
-    await call.message.answer(hltv_profile_text(p), reply_markup=hltv_home_kb(), parse_mode="HTML")
+    await call.message.answer(hltv_profile_text(bot.id, p), reply_markup=hltv_home_kb(), parse_mode="HTML")
 
 
 @dp.callback_query(F.data == "hltv_top")
@@ -5100,10 +5096,10 @@ async def hltv_top(call: CallbackQuery, bot: Bot):
         kd = float(hltv_kd(item[1])) if hltv_kd(item[1]) != "—" else -1
         return (st.get("rating") if st.get("rating") is not None else -1, kd, st.get("kills") or 0)
 
-    items = sorted(HLTV_PLAYERS.items(), key=key, reverse=True)[:10]
+    items = sorted(hltv_store(bot.id).items(), key=key, reverse=True)[:10]
     if not items:
         return await safe_edit(call.message, "Пока нет зарегистрированных игроков.", reply_markup=hltv_home_kb())
-    lines = ["🏆 <b>Топ игроков HLTV ACL</b>\n"]
+    lines = [f"🏆 <b>Топ игроков {hltv_title(bot.id)}</b>\n"]
     for i, (uid, p) in enumerate(items, 1):
         st = p.get("stats") or {}
         r = st.get("rating")
@@ -5121,7 +5117,7 @@ async def hltv_help(message: Message, bot: Bot):
     if not _h_admin(message, bot):
         return
     await message.answer(
-        "🛠 HLTV: команды админа\n\n"
+        f"🛠 {hltv_title(bot.id)}: команды админа\n\n"
         "/hstat ник матчи убийства смерти [рейтинг] — статистика\n"
         "/hach ник текст — добавить достижение\n/hachdel ник № — удалить достижение\n"
         "/hcareer ник Команда | период — добавить в карьеру\n/hcareerdel ник № — удалить запись\n"
@@ -5133,7 +5129,7 @@ async def _h_target(message: Message, command: CommandObject, bot: Bot, need: in
     if len(parts) < need:
         await message.answer("Не хватает данных, смотри /hhelp")
         return None, None, parts
-    uid, p = hltv_find_by_nick(parts[0])
+    uid, p = hltv_find_by_nick(bot.id, parts[0])
     if not p:
         await message.answer(f"Игрок «{parts[0]}» не найден (/hlist)")
         return None, None, parts
@@ -5153,10 +5149,10 @@ async def hltv_stat(message: Message, command: CommandObject, bot: Bot):
     except ValueError:
         return await message.answer("Формат: /hstat ник матчи убийства смерти [рейтинг], числа")
     p["stats"] = {"matches": matches, "kills": kills, "deaths": deaths, "rating": rating}
-    hltv_save()
+    hltv_save(bot.id)
     await message.answer(f"✅ Статистика {p['nick']} обновлена. K/D: {hltv_kd(p)}")
     try:
-        await bot.send_message(int(uid), "📊 Ваша статистика в HLTV ACL обновлена! Загляните в «Мой профиль».")
+        await bot.send_message(int(uid), f"📊 Ваша статистика в {hltv_title(bot.id)} обновлена! Загляните в «Мой профиль».")
     except Exception:
         pass
 
@@ -5170,7 +5166,7 @@ async def hltv_ach(message: Message, command: CommandObject, bot: Bot):
         return
     text = (command.args or "").split(None, 1)[1].strip()[:120]
     p.setdefault("achievements", []).append(text)
-    hltv_save()
+    hltv_save(bot.id)
     await message.answer(f"🏆 Достижение добавлено игроку {p['nick']}.")
     try:
         await bot.send_message(int(uid), f"🏆 Вам добавлено достижение: {text}")
@@ -5189,7 +5185,7 @@ async def hltv_ach_del(message: Message, command: CommandObject, bot: Bot):
         p["achievements"].pop(int(parts[1]) - 1)
     except Exception:
         return await message.answer("Нет такого номера.")
-    hltv_save()
+    hltv_save(bot.id)
     await message.answer("Удалено.")
 
 
@@ -5202,7 +5198,7 @@ async def hltv_career(message: Message, command: CommandObject, bot: Bot):
         return
     text = (command.args or "").split(None, 1)[1].strip()[:120]
     p.setdefault("career", []).append(text)
-    hltv_save()
+    hltv_save(bot.id)
     await message.answer(f"📜 Запись добавлена в карьеру {p['nick']}.")
 
 
@@ -5217,7 +5213,7 @@ async def hltv_career_del(message: Message, command: CommandObject, bot: Bot):
         p["career"].pop(int(parts[1]) - 1)
     except Exception:
         return await message.answer("Нет такого номера.")
-    hltv_save()
+    hltv_save(bot.id)
     await message.answer("Удалено.")
 
 
@@ -5228,8 +5224,8 @@ async def hltv_del_cmd(message: Message, command: CommandObject, bot: Bot):
     uid, p, parts = await _h_target(message, command, bot, 1)
     if not p:
         return
-    HLTV_PLAYERS.pop(uid, None)
-    hltv_save()
+    hltv_store(bot.id).pop(uid, None)
+    hltv_save(bot.id)
     await message.answer(f"🗑 Профиль {p['nick']} удалён.")
 
 
@@ -5237,7 +5233,7 @@ async def hltv_del_cmd(message: Message, command: CommandObject, bot: Bot):
 async def hltv_list_cmd(message: Message, bot: Bot):
     if not _h_admin(message, bot):
         return
-    rows = [f"• {p['nick']} · {p.get('team') or 'FA'} · {p.get('role') or '—'}" for p in HLTV_PLAYERS.values()]
+    rows = [f"• {p['nick']} · {p.get('team') or 'FA'} · {p.get('role') or '—'}" for p in hltv_store(bot.id).values()]
     await message.answer(f"Игроков: {len(rows)}\n" + "\n".join(rows[:80]) if rows else "Пока никого.")
 # =====================================================================================
 
