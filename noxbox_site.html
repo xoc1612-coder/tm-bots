@@ -149,6 +149,23 @@ h1,h2,h3{font-family:Oswald,Inter,Arial,sans-serif; letter-spacing:.02em; margin
 /* ---------- Footer ---------- */
 .ftr{border-top:1px solid var(--line); margin-top:36px; padding:18px 0 26px; color:var(--muted); font-size:12px; text-align:center}
 
+/* ---------- Новый год ---------- */
+.ny-banner{
+  display:inline-flex; align-items:center; gap:8px; margin:0 0 14px;
+  background:linear-gradient(135deg, rgba(225,29,46,.22), rgba(246,196,83,.14));
+  border:1px solid rgba(246,196,83,.45); color:#ffe9b0;
+  font:600 13px Inter,sans-serif; letter-spacing:.02em; padding:8px 14px; border-radius:999px;
+}
+#snow{position:fixed; inset:0; z-index:40; pointer-events:none; overflow:hidden}
+#snow span{
+  position:absolute; top:-10vh; color:#fff; text-shadow:0 0 6px rgba(255,255,255,.45);
+  animation:snowfall linear infinite; will-change:transform;
+}
+@keyframes snowfall{
+  0%{transform:translateY(-10vh) translateX(0) rotate(0deg)}
+  100%{transform:translateY(115vh) translateX(46px) rotate(360deg)}
+}
+
 /* ---------- Admin ---------- */
 .admin-wrap{padding:20px 0 10px}
 .back-link{background:none; border:0; color:var(--muted); font:500 13px Inter,sans-serif; cursor:pointer; padding:6px 0; margin-bottom:8px}
@@ -232,6 +249,7 @@ select{appearance:none; -webkit-appearance:none;
   <section class="hero">
     <div class="wrap">
       <div class="tag">Официальная лига</div>
+      <div class="ny-banner" id="nyBanner" hidden></div>
       <h1 class="hero-title">NOX <span>BOXING</span> TM</h1>
       <p class="hero-sub">Топ бойцов лиги и свежие новости — всё в одном месте.</p>
       <div class="hero-stats">
@@ -348,6 +366,7 @@ select{appearance:none; -webkit-appearance:none;
 </main>
 
 <footer class="ftr"><div class="wrap">NOX BOXING TM · Официальная лига</div></footer>
+<div id="snow" aria-hidden="true"></div>
 <div id="toast" class="toast"></div>
 
 <script>
@@ -672,6 +691,33 @@ async function delNews(id) {
   } catch (e) { toast(e.message || "Ошибка", true); }
 }
 
+/* ---------- Новый год: баннер и снег (25 декабря — 10 января) ---------- */
+function initNewYear() {
+  const d = new Date();
+  const m = d.getMonth() + 1;
+  const day = d.getDate();
+  if (!((m === 12 && day >= 25) || (m === 1 && day <= 10))) return;
+  const year = m === 12 ? d.getFullYear() + 1 : d.getFullYear();
+  const banner = $("nyBanner");
+  if (banner) {
+    banner.textContent = "🎄 С Новым " + year + " годом! ✨";
+    banner.hidden = false;
+  }
+  const snow = $("snow");
+  if (!snow) return;
+  const chars = ["❄", "❅", "❆", "✦"];
+  for (let i = 0; i < 26; i++) {
+    const s = document.createElement("span");
+    s.textContent = chars[i % chars.length];
+    s.style.left = (Math.random() * 100).toFixed(2) + "vw";
+    s.style.fontSize = (10 + Math.random() * 14).toFixed(1) + "px";
+    s.style.animationDuration = (7 + Math.random() * 9).toFixed(1) + "s";
+    s.style.animationDelay = (-Math.random() * 12).toFixed(1) + "s";
+    s.style.opacity = (0.35 + Math.random() * 0.55).toFixed(2);
+    snow.appendChild(s);
+  }
+}
+
 /* ---------- Старт ---------- */
 (function init() {
   const sel = $("pWeight");
@@ -682,6 +728,7 @@ async function delNews(id) {
     sel.appendChild(o);
   });
   $("nDate").value = todayStr();
+  initNewYear();
   loadSite();
   if (location.hash === "#admin") openAdmin();
 })();

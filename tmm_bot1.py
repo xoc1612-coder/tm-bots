@@ -2280,6 +2280,7 @@ async def scheduler(bots: list):
                             STATS.pop(str(bot.id), None)
                     if action == "close":
                         save_stats()
+            await ny_scheduled(bots)
         except Exception:
             logging.exception("Ошибка планировщика")
         await asyncio.sleep(20)
@@ -2449,6 +2450,8 @@ def main_menu(bot_id: int) -> InlineKeyboardMarkup:
     if modes:
         label = modes[bot_mode(bot_id)].get("label", bot_mode(bot_id))
         rows.append([InlineKeyboardButton(text=f"🔄 Режим: {label}", callback_data="switch_mode")])
+    if ny_mode():
+        rows.append([InlineKeyboardButton(text="🎄 С Новым годом!", callback_data="ny")])
     return InlineKeyboardMarkup(inline_keyboard=rows)
 
 
@@ -2577,6 +2580,7 @@ async def start(message: Message, state: FSMContext, bot: Bot):
         text, kb = subs_message(missing)
         return await message.answer(text, reply_markup=kb)
     cfg = CONFIGS[bot.id]
+    await ny_start_greeting(bot, message)
     banner = cfg.get("start_banner") if feature_enabled(bot.id) else ""
     if banner:
         await message.answer_photo(banner, caption=start_text_of(bot.id), reply_markup=main_menu(bot.id))
@@ -5559,6 +5563,7 @@ async def cmd_info(message: Message, bot: Bot):
         "/statsday — статистика админов за сегодня (или /statsday 2026-12-11)\n"
         "/statsdebug — почему статистика игроков не считается (составы, база, матчи)\n"
         "/ai on | /ai off — включить/выключить ИИ: заявки вручную и без чтения статистики\n"
+        "/newyear — новогоднее поздравление (/newyear send — разослать всем и в канал)\n"
         "Статистика игроков (нужен бот-админ в канале и группе лиги):\n"
         "/playersimport — загрузить базу: строки «Игрок Позиция Голы Ассисты Сейвы Матчи»\n"
         "/matches (/delmatch №) — матчи, записанные лигой, и удаление ошибочного\n"
@@ -11478,6 +11483,187 @@ async def def_log_cmd(message: Message, bot: Bot):
         when = datetime.fromtimestamp(e.get("t", 0), MSK).strftime("%d.%m %H:%M")
         lines.append(f"{when} · {e.get('name')} · {e.get('reason')} · {(e.get('text') or '(фото)')[:80]}")
     await message.answer("🛡 Последние удаления деф:\n\n" + "\n".join(lines))
+
+
+# ===================== РЕЖИМ НОВЫЙ ГОД =====================
+# С 25 декабря по 10 января боты украшены к празднику: на /start приходит поздравление,
+# в меню появляется кнопка «🎄 С Новым годом!», а 1 января (МСК) каждый бот один раз
+# поздравляет всех, кто писал ему в личку, и публикует поздравление в своём канале.
+# Проверить вручную: /newyear — показать поздравление, /newyear send — разослать всем и в канал.
+NY_STATE_FILE = "/data/newyear.json" if os.path.isdir("/data") else "newyear.json"
+NY_STATE = load_json(NY_STATE_FILE)   # {"done": {год: [id ботов]}, "shown": {id пользователя: дата}}
+NY_RUNNING = set()                     # боты, которым уже идёт авто-поздравление
+
+NY_WISHES = (
+    "Пусть новый год будет ярче фейерверка 🎆",
+    "Больше побед, трофеев и ярких матчей 🏆",
+    "Громкие трансферы и надёжные контракты 🤝",
+    "Пусть удача всегда будет на твоей стороне 🍀",
+    "Пусть все желания, загаданные под куранты, исполнятся 🎁",
+)
+
+
+def ny_mode() -> bool:
+    """Идёт ли новогодний режим (25 декабря — 10 января, МСК)."""
+    now = datetime.now(MSK)
+    return (now.month == 12 and now.day >= 25) or (now.month == 1 and now.day <= 10)
+
+
+def ny_year() -> int:
+    """Год наступающего (в январе — уже наступившего) Нового года."""
+    now = datetime.now(MSK)
+    return now.year + 1 if now.month == 12 else now.year
+
+
+def ny_greeting(bot_id: int = None, name: str = "") -> str:
+    """Красивое новогоднее поздравление (HTML для Telegram)."""
+    year = ny_year()
+    who = f"Дорогой друг, {html.escape(name)}!" if name else "Дорогой друг!"
+    title = CONFIGS.get(bot_id, {}).get("name") if bot_id else ""
+    sign = f"\n\n🎄 <i>{html.escape(title)}</i> 🎄" if title else ""
+    wishes = "\n".join("✨ " + w for w in NY_WISHES)
+    return (
+        f"🎄✨ <b>С НОВЫМ {year} ГОДОМ!</b> ✨🎄\n"
+        "❄️ ❄️ ❄️ ❄️ ❄️ ❄️ ❄️ ❄️ ❄️ ❄️\n\n"
+        f"🎅 <b>{who}</b>\n\n"
+        "Бой курантов всё ближе — пусть новый год принесёт только хорошее:\n\n"
+        f"{wishes}\n\n"
+        "🥂 Счастья, здоровья и мирного неба!\n"
+        "🎆 Пусть этот год запомнится только яркими моментами!" + sign
+    )
+
+
+async def ny_start_greeting(bot: Bot, message: Message):
+    """В новогоднем режиме /start в личке раз в день показывает поздравление отдельным сообщением."""
+    if not ny_mode() or message.chat.type != "private" or not message.from_user:
+        return
+    today = datetime.now(MSK).date().isoformat()
+    shown = NY_STATE.setdefault("shown", {})
+    if shown.get(str(message.from_user.id)) == today:
+        return
+    for uid in [u for u, d in shown.items() if d != today]:
+        shown.pop(uid, None)
+    shown[str(message.from_user.id)] = today
+    try:
+        atomic_dump(NY_STATE_FILE, NY_STATE)
+    except Exception:
+        logging.exception("Не удалось сохранить показ поздравления")
+    try:
+        await message.answer(ny_greeting(bot.id, message.from_user.first_name or ""), parse_mode="HTML")
+    except Exception:
+        logging.exception("Не удалось отправить новогоднее поздравление")
+
+
+@dp.callback_query(F.data == "ny")
+async def ny_card(call: CallbackQuery, bot: Bot):
+    await call.answer()
+    kb = InlineKeyboardMarkup(inline_keyboard=[
+        [InlineKeyboardButton(text="🎆 Пожелание", callback_data="ny:wish")],
+        [InlineKeyboardButton(text="⬅️ Назад", callback_data="back")],
+    ])
+    await safe_edit(call.message, ny_greeting(bot.id, call.from_user.first_name or ""),
+                    reply_markup=kb, parse_mode="HTML")
+
+
+@dp.callback_query(F.data == "ny:wish")
+async def ny_wish(call: CallbackQuery):
+    await call.answer(random.choice(NY_WISHES) + " 🎄", show_alert=True)
+
+
+async def ny_greet_bot(bot: Bot, admin_id: int = None):
+    """Поздравляет канал бота (если задан) и всех, кто писал боту в личку."""
+    text = ny_greeting(bot.id)
+    channel = CONFIGS.get(bot.id, {}).get("channel")
+    if channel:
+        try:
+            await bot.send_message(channel, text, parse_mode="HTML")
+        except Exception:
+            logging.exception("Новогоднее поздравление: не удалось отправить в канал %s", channel)
+    sent = failed = 0
+    for uid in list(BOT_USERS.get(str(bot.id), [])):
+        try:
+            await bot.send_message(uid, text, parse_mode="HTML")
+            sent += 1
+        except TelegramRetryAfter as e:
+            await asyncio.sleep(e.retry_after)
+            try:
+                await bot.send_message(uid, text, parse_mode="HTML")
+                sent += 1
+            except Exception:
+                failed += 1
+        except Exception:
+            failed += 1
+            forget_private_user(bot.id, uid)
+        await asyncio.sleep(0.05)  # не упираемся в лимиты Telegram
+    try:
+        atomic_dump(USERS_FILE, BOT_USERS)
+    except Exception:
+        logging.exception("Не удалось сохранить список пользователей")
+    if admin_id:
+        try:
+            await bot.send_message(admin_id, f"🎄 Поздравление разослано.\n✅ Доставлено: {sent}\n❌ Не доставлено: {failed}")
+        except Exception:
+            pass
+    return sent, failed
+
+
+async def ny_scheduled(bots: list):
+    """1 января (МСК): каждый бот один раз поздравляет своих пользователей и канал (после перезапуска дошлёт)."""
+    now = datetime.now(MSK)
+    if now.month != 1 or now.day != 1:
+        return
+    year = str(now.year)
+    done = NY_STATE.setdefault("done", {}).setdefault(year, [])
+    for bot in bots:
+        if str(bot.id) in done or bot.id in NY_RUNNING:
+            continue
+        if CONFIGS.get(bot.id, {}).get("disabled"):
+            continue
+        NY_RUNNING.add(bot.id)
+
+        async def _one(b=bot):
+            try:
+                await ny_greet_bot(b)
+            except Exception:
+                logging.exception("Новогоднее поздравление %s не отправлено", b.id)
+            finally:
+                done.append(str(b.id))
+                try:
+                    atomic_dump(NY_STATE_FILE, NY_STATE)
+                except Exception:
+                    logging.exception("Не удалось сохранить newyear.json")
+                NY_RUNNING.discard(b.id)
+
+        asyncio.create_task(_one())
+
+
+@dp.message(Command("newyear"))
+async def cmd_newyear(message: Message, command: CommandObject, bot: Bot):
+    """Новогоднее поздравление: /newyear — показать, /newyear send — разослать всем и в канал (владельцам)."""
+    if message.chat.type != "private" or not panel_allowed(bot.id, message.from_user.id):
+        raise SkipHandler
+    arg = (command.args or "").strip().lower()
+    if arg in ("send", "отправить", "разослать"):
+        users = len(BOT_USERS.get(str(bot.id), []))
+        channel = CONFIGS[bot.id].get("channel")
+        where = f"в личку {users} чел. и в канал {channel}" if channel else f"в личку {users} чел."
+        kb = InlineKeyboardMarkup(inline_keyboard=[[
+            InlineKeyboardButton(text="🎄 Поздравить", callback_data="nygo:y"),
+            InlineKeyboardButton(text="❌ Отмена", callback_data="nygo:n"),
+        ]])
+        return await message.answer(f"🎄 Разослать новогоднее поздравление {where}?", reply_markup=kb)
+    await message.answer(ny_greeting(bot.id, message.from_user.first_name or ""), parse_mode="HTML")
+
+
+@dp.callback_query(F.data.startswith("nygo:"))
+async def nygo_confirm(call: CallbackQuery, bot: Bot):
+    if not panel_allowed(bot.id, call.from_user.id):
+        return await call.answer("Только владельцы", show_alert=True)
+    await call.answer()
+    if call.data.endswith(":n"):
+        return await safe_edit(call.message, "❌ Рассылка поздравления отменена.")
+    await safe_edit(call.message, "🎄 Рассылаю поздравление… Пришлю итог, когда закончу.")
+    asyncio.create_task(ny_greet_bot(bot, admin_id=call.from_user.id))
 
 
 # ===================== САЙТ NOX BOXING TM =====================
