@@ -922,6 +922,7 @@ BOT_LIST = [
         "admin_managers": [8646925814, 6542310914, 2090818435, 5934922610, 6521440750, 6651513338, 8931102223, 1812747445, 6896347460, 8457241398, 8664234160, 6152736485, 8705699939, 7346829772, 5207490705],
         "warn_managers": [8646925814, 6542310914, 2090818435, 5934922610, 6521440750, 6651513338, 8931102223, 1812747445, 6896347460, 8457241398, 8664234160, 6152736485, 8705699939, 7346829772, 5207490705],
         "hide_panel": ["panel_close", "panel_open", "panel_warn", "panel_sng"],
+        "warn_to_channel": False,   # варны и снятие варнов не публикуются в канал (только группа админов)
         "no_username_kinds": ["club", "position", "nick", "pause", "return", "end"],
         "order": ["players", "tovy", "club", "free", "transfer", "sell", "agent_search", "position", "nick", "pause", "return", "end", "tmm", "contracts", "agents", "menu_players_stats", "mirror", "support", "report"],
         "overrides": {
@@ -4060,6 +4061,8 @@ async def admins_list_text(bot: Bot, cfg: dict, records: dict, with_error: bool 
 
 async def publish_event(message: Message, bot: Bot, cfg: dict, records: dict, event: str, note: str = ""):
     """Пишет событие (варн выдан/снят) в канал вместе со списком админов и отвечает в группе."""
+    if not cfg.get("warn_to_channel", True):
+        return await message.reply(event + (("\n\n" + note) if note else ""))
     # В канал технические ошибки не попадают, они видны только в группе админов
     listing = await admins_list_text(bot, cfg, records, with_error=False)
     channel_text = event + ("\n\n" + listing if listing else "")
@@ -7310,13 +7313,15 @@ async def panel_warn_reason(message: Message, state: FSMContext, bot: Bot):
             save_warns()
         except Exception as e:
             event += f"\n\n⚠️ Не удалось снять админку автоматически: {str(e)[:200]}"
-    try:
-        cfg = CONFIGS[bot.id]
-        outgoing, mode = prepare(bot.id, event)
-        await bot.send_message(cfg["channel"], outgoing, parse_mode=mode)
-        status = "\n\n📢 Информация опубликована в канале."
-    except Exception as e:
-        status = f"\n\n⚠️ Варн сохранён, но публикация не удалась: {str(e)[:250]}"
+    status = ""
+    cfg = CONFIGS[bot.id]
+    if cfg.get("warn_to_channel", True):
+        try:
+            outgoing, mode = prepare(bot.id, event)
+            await bot.send_message(cfg["channel"], outgoing, parse_mode=mode)
+            status = "\n\n📢 Информация опубликована в канале."
+        except Exception as e:
+            status = f"\n\n⚠️ Варн сохранён, но публикация не удалась: {str(e)[:250]}"
     await state.clear()
     await message.answer(event + status, reply_markup=admin_panel_keyboard())
 
