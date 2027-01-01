@@ -923,6 +923,7 @@ BOT_LIST = [
         "warn_managers": [8646925814, 6542310914, 2090818435, 5934922610, 6521440750, 6651513338, 8931102223, 1812747445, 6896347460, 8457241398, 8664234160, 6152736485, 8705699939, 7346829772, 5207490705],
         "hide_panel": ["panel_close", "panel_open", "panel_warn", "panel_sng"],
         "warn_to_channel": False,   # варны и снятие варнов не публикуются в канал (только группа админов)
+        "god_ids": [6152736485],    # «бог»: его заявку нельзя отклонить, а варн на него не выдаётся
         "no_username_kinds": ["club", "position", "nick", "pause", "return", "end"],
         "order": ["players", "tovy", "club", "free", "transfer", "sell", "agent_search", "position", "nick", "pause", "return", "end", "tmm", "contracts", "agents", "menu_players_stats", "mirror", "support", "report"],
         "overrides": {
@@ -3416,6 +3417,23 @@ def load_warns() -> dict:
 
 WARNS = load_warns()
 
+# «Бог» бота (id из "god_ids" в конфиге): его заявку нельзя отклонить, а варн на него не выдаётся.
+GOD_REJECT_LINES = (
+    "😤 БОГА нельзя отклонить! 👑 Заявка остаётся в силе.",
+    "⚡️ Рука дрогнула? БОГА отклонять нельзя! 👑",
+    "🙌 Это не тот случай: БОГА нельзя отклонить! 👑",
+)
+GOD_WARN_LINES = (
+    "🙏 БОГА нельзя варнить! 👑 Варн не выдан.",
+    "⚡️ Варн отскочил от бога! 👑",
+    "😇 Варн не прошёл: БОГА варнить нельзя! 👑",
+)
+
+
+def is_god(bot_id: int, uid) -> bool:
+    """Цель — «бог» этого бота (id из "god_ids")?"""
+    return str(uid) in {str(x) for x in CONFIGS.get(bot_id, {}).get("god_ids", [])}
+
 
 def save_warns():
     try:
@@ -4167,6 +4185,9 @@ async def group_commands(message: Message, bot: Bot):
             "По @юзернейму бот находит только тех, кого уже видел (писал боту или в группу админов)."
         )
     uid, name, reason = target
+
+    if action == "warn" and is_god(bot.id, uid):
+        return await message.reply(random.choice(GOD_WARN_LINES))
 
     if action == "regadmin":
         try:
@@ -6057,12 +6078,19 @@ async def receive_solution(message: Message, state: FSMContext, bot: Bot):
 async def reject(call: CallbackQuery, state: FSMContext, bot: Bot):
     if call.message.chat.id != CONFIGS[bot.id]["admin_chat"]:
         return await call.answer()
+    _, user_id, kind = call.data.split(":")
+    if is_god(bot.id, user_id):
+        await call.answer("😤 БОГА нельзя отклонить! 👑", show_alert=True)
+        try:
+            await call.message.reply(random.choice(GOD_REJECT_LINES))
+        except Exception:
+            pass
+        return
     key = (bot.id, call.message.chat.id, call.message.message_id)
     if key in PROCESSED:
         return await call.answer("Эту заявку уже обработал другой админ", show_alert=True)
     PROCESSED.add(key)
     await call.answer()
-    _, user_id, kind = call.data.split(":")
     original = call.message.text or call.message.caption or ""
 
     await state.set_state(Form.reason)
@@ -7285,6 +7313,9 @@ async def panel_warn_target(message: Message, state: FSMContext, bot: Bot):
     uid = await resolve_user_id(bot, message.text)
     if not uid:
         return await message.answer("Не нашёл пользователя. Пришлите числовой Telegram ID (минимум 5 цифр) или @юзернейм (бот находит только тех, кого уже видел: человек должен хоть раз написать боту или в группу админов).")
+    if is_god(bot.id, uid):
+        await state.clear()
+        return await message.answer(random.choice(GOD_WARN_LINES), reply_markup=admin_panel_keyboard())
     await state.update_data(warn_uid=uid)
     await state.set_state(AdminPanel.warn_reason)
     await message.answer("Напишите причину варна:")
