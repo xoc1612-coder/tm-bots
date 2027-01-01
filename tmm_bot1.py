@@ -904,7 +904,7 @@ BOT_LIST = [
         "admin_chat": -1003901105095,
         "channel": "@transfermarketfut",
         "always_open": True,   # принимает заявки круглосуточно (снять: /hours 7 0)
-        "daily_best": True,    # в 00:00 в канал — лучший админ дня (без «приём закрыт»)
+        "daily_best": False,   # «лучший админ дня» в канал не публикуется (статистика считается как обычно)
         "bold": True,
         "step_by_step": True,
         "agents": True,
@@ -2239,21 +2239,23 @@ async def scheduler(bots: list):
                         if CONFIGS[bot.id].get("disabled"):
                             continue
                         if CONFIGS[bot.id].get("always_open"):
-                            # Бот работает круглосуточно: в 00:00 просто итоги дня — лучший админ дня.
-                            if action == "close" and CONFIGS[bot.id].get("daily_best"):
-                                channel = CONFIGS[bot.id].get("channel")
-                                if channel:
-                                    text = best_admin_short(bot.id) or \
-                                        f"🏆 Лучший админ дня ({today}): сегодня заявок никто не обработал."
-                                    # В понедельник в 00:00 публикуем итоги завершившейся недели.
-                                    if now.weekday() == 0:
-                                        text += "\n\n" + weekly_admin_summary(
-                                            bot.id, (now - timedelta(hours=1)).strftime("%G-W%V"))
-                                    try:
-                                        outgoing, mode = prepare(bot.id, text)
-                                        await bot.send_message(channel, outgoing, parse_mode=mode)
-                                    except Exception:
-                                        logging.exception("Не удалось отправить «лучший админ дня» в канал %s", channel)
+                            # Бот работает круглосуточно: в 00:00 просто начинается новый день статистики.
+                            # «Лучший админ дня» в канал публикуется, только если включено "daily_best".
+                            if action == "close":
+                                if CONFIGS[bot.id].get("daily_best"):
+                                    channel = CONFIGS[bot.id].get("channel")
+                                    if channel:
+                                        text = best_admin_short(bot.id) or \
+                                            f"🏆 Лучший админ дня ({today}): сегодня заявок никто не обработал."
+                                        # В понедельник в 00:00 публикуем итоги завершившейся недели.
+                                        if now.weekday() == 0:
+                                            text += "\n\n" + weekly_admin_summary(
+                                                bot.id, (now - timedelta(hours=1)).strftime("%G-W%V"))
+                                        try:
+                                            outgoing, mode = prepare(bot.id, text)
+                                            await bot.send_message(channel, outgoing, parse_mode=mode)
+                                        except Exception:
+                                            logging.exception("Не удалось отправить «лучший админ дня» в канал %s", channel)
                                 STATS.pop(str(bot.id), None)   # дневная статистика начинается заново
                             continue
                         channel = CONFIGS[bot.id]["channel"]
